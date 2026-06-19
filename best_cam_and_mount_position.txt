@@ -1,0 +1,135 @@
+Best Camera & Mount Position Plan
+===================================
+Date: 2026-06-03
+Context: Body-mounted wearable POV camera. Captures exactly what the user sees
+         in front of their eyes. Must read text clearly on computer screens,
+         laptop screens, and smartphone screens. Lightweight, power efficient.
+         Live/recorded viewing on external display.
+
+================================================================================
+1. USE CASE — BODY-MOUNTED POV CAMERA FOR SCREEN VIEWING
+================================================================================
+
+1.1 Optical Requirements for Reading Screen Text
+
+  Screen text readability from POV is the hardest constraint. At typical
+  distances (40-80 cm from eyes to screen), text characters are roughly
+  2-5 mm tall. The camera must resolve these clearly.
+
+  Key optical parameters:
+    - Minimum resolution: 1080p (1920 x 1080) — bare minimum for readable
+      text at ~60 cm from a 24" monitor.
+    - Recommended resolution: 2.7K (2704 x 1520) or 4K — gives enough pixel
+      density to read small UI text and code.
+    - Horizontal FOV: 70°-90° — wide enough to see the full screen at
+      50-70 cm distance, but not so wide that text becomes tiny.
+      At 85° HFOV, a 24" monitor at 60 cm fills about 50° of the frame,
+      leaving margin for peripheral awareness.
+    - Autofocus: MANDATORY. Screens at 30 cm (phone) vs 80 cm (monitor)
+      require the lens to refocus. Fixed-focus cannot handle both.
+    - Minimum focus distance: ≤30 cm (for smartphone reading).
+    - Optical stabilization: Highly recommended. Body movement creates
+      noticeable shake at screen-reading distances.
+
+1.2 Best Mount Position on Body
+
+  Priority ranking:
+
+  1. Hat-bill / Cap-brim mount (BEST)
+     - Camera sits ~5-8 cm above eye level on the cap brim.
+     - Nearly identical POV to what your eyes see.
+     - Stable — head movements are natural and minimal.
+     - Camera points where you look.
+     - Easy to remove (take off hat).
+     - Weight limit: ~30 g max for comfortable all-day wear.
+
+  2. Eyeglasses / Sunglasses mount
+     - Clips onto temple arm or bridge.
+     - True eye-level POV.
+     - Limited to very small, lightweight cameras (< 20 g).
+     - More conspicuous.
+
+  3. Chest / Shoulder strap mount
+     - Lower POV — will NOT capture screens well.
+     - Desk/table surface blocks the monitor angle.
+     - NOT recommended for this use case.
+
+  Recommendation: CAP BRIM MOUNT — best balance of POV accuracy, comfort,
+                   stability, and camera weight tolerance.
+
+1.3 Recommended Camera Models (Lightweight, Wearable, Power Efficient)
+
+  CRITICAL FEATURE: Auto-focus with good close-up performance (≤30 cm).
+
+  Model               | Vendor     | Res  | HFOV | Weight | Battery | Stream | Price  | Notes
+  --------------------|------------|------|------|--------|---------|--------|--------|----------------------
+  Go 3S               | Insta360   | 2.7K | 90°  | 27 g   | 45 min  | WiFi   | ~$300  | ★ BEST: magnetic hat clip, tiny, auto-focus, stabilization
+  Hero 12 Black Mini  | GoPro      | 4K   | 85°  | 54 g   | 60 min  | WiFi   | ~$250  | Good but heavier, needs head strap mount
+  Ace Pro             | Insta360   | 4K   | 85°  | 50 g   | 60 min  | WiFi   | ~$280  | High quality, slightly heavier
+
+  For DIY / ESP32-CAM custom build (in case you want to build your own):
+
+  Module              | Res  | HFOV | Weight | Power   | Notes
+  --------------------|------|------|--------|---------|---------------------------
+  OV2640 (ESP32-CAM)  | 2MP  | 66°  | <10 g  | 3.3V    | Cheap but NO autofocus — text blurry at varying distances
+  OV5640              | 5MP  | 66°  | <15 g  | 3.3V    | Has AF (auto-focus) — best DIY option. Can read text at 30-80 cm.
+  IMX219 (RPi Cam)    | 8MP  | 62°  | <20 g  | 3.3V    | Good sensor, needs AF lens module
+
+  ★ Recommendation: Insta360 Go 3S
+    - 27 g — light enough for all-day cap-brim wear.
+    - Magnetic hat clip accessory — instant attach/remove.
+    - 2.7K resolution at 90° HFOV — captures full monitor clearly.
+    - Auto-focus handles phone screen (30 cm) to monitor (80 cm).
+    - Built-in stabilization smooths walking movement.
+    - WiFi streaming to phone/tablet for live view.
+    - 45 min internal battery, or USB power bank for extended use.
+
+1.4 Power Efficiency
+
+  - Go 3S: 1.8 W typical. Internal battery (310 mAh) lasts 45 min.
+    Extended use: USB power bank (e.g., 5000 mAh Anker Nano) adds ~4 hours,
+    total weight added ~100 g.
+  - DIY OV5640 + ESP32-S3: ~0.5-1 W. Can run off a 2000 mAh LiPo for ~6-8 hr.
+
+================================================================================
+2. CAR-MOUNTED POV (Optional Secondary Use)
+================================================================================
+
+  For car use, mount the same Go 3S on:
+  - Cap brim (while driving — POV of driver).
+  - Windshield suction mount (dashcam mode).
+  - Sun visor clip.
+
+  The Go 3S has "Dash Cam Mode" — auto-starts recording when powered.
+
+================================================================================
+3. HOW TO VIEW THE FEED REMOTELY
+================================================================================
+
+  Goal: See the POV stream on a separate device while using your hands.
+
+  Scenario A: Insta360 Go 3S
+    - Action Pod (included) acts as a wireless remote viewfinder (2.2" screen).
+    - WiFi stream to phone via Insta360 app.
+    - Connect phone to external monitor via HDMI/USB-C alt mode.
+    - Total wireless range: ~10 m indoors.
+
+  Scenario B: DIY ESP32-CAM (OV5640 + ESP32-S3)
+    - WiFi stream to a web browser on any device.
+    - MJPEG stream over HTTP at 800x600 or 1080p (lower FPS).
+    - Connect laptop to desk monitor for full-size view.
+
+================================================================================
+4. SUMMARY
+================================================================================
+
+  Mount  | Position   | Camera       | Res  | HFOV | Text clarity | Weight
+  -------|------------|--------------|------|------|--------------|-------
+  Hat    | Cap brim   | Insta360 Go 3S | 2.7K | 90°  | Excellent    | 27 g
+  Glasses| Temple arm | (custom small) | 1080p| 80°  | Good         | <15 g
+  DIY    | Cap brim   | ESP32 + OV5640 | 5MP  | 66°  | Good (w/AF)  | <30 g
+
+  Final recommendation:
+    INSTA360 GO 3S + MAGNETIC HAT CLIP — 27 g on cap brim, 2.7K resolution,
+    auto-focus for clear screen text at all distances, stabilization,
+    WiFi streaming. Lightest practical option with readable text.

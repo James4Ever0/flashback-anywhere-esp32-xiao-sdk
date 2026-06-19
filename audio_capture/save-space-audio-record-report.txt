@@ -1,0 +1,131 @@
+Audio Recording Space Optimization Report
+=========================================
+File analyzed: audio_capture.ino
+Date: 2026-05-30
+
+1. CURRENT CONFIGURATION
+------------------------
+- Format: WAV (uncompressed PCM via i2s.recordWAV())
+- Sample rate: 16,000 Hz (16 kHz)
+- Bit depth: 16 bits per sample
+- Channels: Mono (I2S_SLOT_MODE_MONO)
+- Duration: 20 seconds
+- Storage: SD card via SPI (pin 21)
+
+Space calculation for 20 seconds:
+  16,000 samples/sec x 2 bytes/sample x 1 channel x 20 sec = 640,000 bytes (~625 KB)
+
+For 1 minute: ~1.875 MB
+For 10 minutes: ~18.75 MB
+
+WAV also adds a 44-byte header overhead (negligible).
+
+2. STRATEGIES TO REDUCE STORAGE SPACE
+--------------------------------------
+
+A) Reduce sample rate (easiest change)
+   - Human speech is intelligible down to 8 kHz.
+   - Dropping from 16 kHz to 8 kHz halves the file size.
+   - 20 seconds @ 8 kHz = ~320 KB (saves ~305 KB).
+   - Trade-off: loses high-frequency content above 4 kHz (telephone quality).
+   - Caveat: the I2S PDM microphone may not support arbitrary sample rates
+     well; check the INMP441/MP34DT01 or whichever PDM mic is used.
+
+B) Reduce bit depth (requires custom recording, not recordWAV())
+   - recordWAV() uses 16-bit. You could manually read 16-bit samples and
+     truncate to 8-bit (u-law, A-law, or simple truncation).
+   - 8-bit halves the size: 20 sec @ 16 kHz / 8-bit = ~320 KB.
+   - Trade-off: significantly worse SNR (signal-to-noise ratio). 8-bit PCM
+     has only 256 levels vs 65536 for 16-bit. Quantization noise increases.
+
+C) Use compression (requires software encoding on ESP32)
+   The ESP32-S3 (XIAO) has sufficient CPU to run lightweight audio codecs
+   in real time. Options below.
+
+3. COMPRESSED AUDIO FORMAT OPTIONS
+-----------------------------------
+
+Format       | Typical Bitrate  | Size for 20s | Quality         | Compute Cost
+-------------|------------------|--------------|-----------------|-------------
+WAV (current)| 256 kbps         | 640 KB       | Lossless        | None
+IMA ADPCM    | 64-128 kbps      | 160-320 KB   | Good            | Very Low
+MP3          | 32-128 kbps      | 80-320 KB    | Good-Very Good  | High (not recommended on ESP32)
+Opus         | 16-64 kbps       | 40-160 KB    | Excellent       | High (not feasible on ESP32)
+Speex        | 8-32 kbps        | 20-80 KB     | Fair-Good       | Moderate (designed for embedded)
+A-law/u-law  | 64 kbps          | 160 KB       | Fair            | Trivial (table lookup)
+
+4. RECOMMENDED APPROACH FOR ESP32-S3 (XIAO)
+-------------------------------------------
+
+PRIMARY RECOMMENDATION: IMA ADPCM
+  - IMA ADPCM compresses 16-bit PCM samples to 4 bits per sample (4:1 ratio).
+  - 20 seconds @ 16 kHz = 640 KB WAV -> ~160 KB ADPCM (+ small header).
+  - Extremely low CPU overhead: simple predictor + table lookup.
+  - Decoding is also trivial (important if you need to play back on-device).
+  - RipeADPCM or simple implementation: ~200 lines of C.
+  - Widely supported by audio tools (Audacity, SoX, etc.) via .WAV with
+    ADPCM compression codec (WAV_FORMAT_IMA_ADPCM = 0x11).
+
+SECONDARY OPTION: Reduce sample rate to 8 kHz + use 8-bit PCM
+  - Zero additional code complexity.
+  - 20 seconds = ~160 KB.
+  - Downside: poor voice quality, loss of high-frequency content.
+
+THIRD OPTION: Speex (if you need very small files)
+  - Designed for VoIP on embedded devices.
+  - Narrowband mode at 8 kHz, 2.15-24.6 kbps.
+  - 20 seconds at ~8 kbps = ~20 KB.
+  - Has a real ESP32 port/library available.
+  - Trade-off: noticeably lower quality (speech-only, not music).
+
+5. FORMATS NOT RECOMMENDED ON ESP32
+-------------------------------------
+
+MP3  - Requires floating-point or heavy fixed-point math. The ESP32-S3 does
+       not have hardware FPU for double-precision. Software MP3 encoders
+       consume significant CPU and memory. Not worth the overhead when IMA
+       ADPCM gives 4:1 compression with minimal cost.
+
+Opus - Heaviest codec listed. Requires significant RAM and MIPS. Not suitable
+       for real-time encoding on the XIAO ESP32-S3 in a constrained sketch.
+
+AAC  - Even more demanding than MP3. Avoid.
+
+6. SAMPLE CODE SKETCH — IMA ADPCM ENCODER
+------------------------------------------
+To replace recordWAV() with ADPCM compression, the general pattern is:
+
+  // 1. Record raw 16-bit PCM samples in a loop (not via recordWAV())
+  // 2. Feed samples into IMA ADPCM encoder, 1 sample at a time
+  // 3. Every 2 samples produces 1 byte of ADPCM data
+  // 4. Write ADPCM data to SD card as raw file or WAV-encapsulated
+
+The IMA ADPCM encoder is simple:
+
+  int16_t prev_sample = 0;
+  int8_t  prev_index = 0;
+  int8_t  step_table[89] = { 7,8,9,10,11,12,13,14,... };  // standard table
+
+  uint8_t encode_ima_adpcm(int16_t sample, int16_t *prev, int8_t *index) {
+      int32_t diff = sample - *prev;
+      int8_t code = 0;
+      // quantize diff using step_table[*index]
+      // update *prev and *index
+      return (uint8_t)code;
+  }
+
+  // Pack two 4-bit codes into one byte (low nibble first, or high — needs
+  // agreement with decoder).
+
+7. SUMMARY
+----------
+| Method              | Est. Size (20s) | Code Change | Quality   |
+|---------------------|-----------------|-------------|-----------|
+| Current (16-bit WAV)| 640 KB          | None        | Reference |
+| 8 kHz + 8-bit PCM   | 160 KB          | Minor       | Poor      |
+| IMA ADPCM           | 160 KB          | Moderate    | Good      |
+| Speex (8 kbps)      | 20 KB           | Larger      | Fair      |
+| MP3/Opus/AAC        | 40-160 KB       | Major       | Good+     |
+
+Best balance of compression, quality, and ease of implementation on the
+ESP32-S3 XIAO: IMA ADPCM (4:1 compression, negligible CPU overhead).

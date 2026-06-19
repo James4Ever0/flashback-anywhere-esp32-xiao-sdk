@@ -1,0 +1,108 @@
+Dropping Audio Quality to Save Space
+====================================
+Reference file: audio_capture.ino
+Current config: 16-bit / 16 kHz / Mono / WAV
+
+1. THE THREE LEWERS
+--------------------
+You can reduce audio data size by cutting:
+  A) Sample rate    (Hz)   — how often you capture
+  B) Bit depth      (bits) — how many levels per sample
+  C) Channels       (mono already — no savings here)
+
+2. REDUCING SAMPLE RATE
+-------------------------
+Current: 16,000 Hz
+  - Captures frequencies up to 8 kHz (Nyquist).
+  - Good for general audio (voice + some high-frequency content).
+
+Lower options:
+
+  8,000 Hz (telephone quality):
+    - Captures up to 4 kHz.
+    - Speech is fully intelligible (telephone networks use 8 kHz).
+    - File size reduction: 50%.
+    - 20 seconds: 640 KB -> 320 KB.
+    - Caveat: sibilants ('s', 'sh', 'f') are dulled. Music sounds bad.
+
+  11,025 Hz (half CD):
+    - Captures up to ~5.5 kHz.
+    - Decent voice quality, retains more consonant detail than 8 kHz.
+    - File size reduction: ~31%.
+    - 20 seconds: 640 KB -> ~441 KB.
+
+  22,050 Hz (quarter CD):
+    - Captures up to ~11 kHz.
+    - Good for voice + basic music.
+    - File size reduction: none (this is higher than 16 kHz, so no savings).
+
+On ESP32-S3 I2S:
+  - The XIAO ESP32-S3 uses PDM microphone via I2S.
+  - PDM mics typically support 1-4 MHz PDM clock, decimated to target rate.
+  - Lower sample rates are fine, but the I2S peripheral may have minimum
+    clock dividers. 8 kHz is widely supported.
+  - Test with: i2s.begin(I2S_MODE_PDM_RX, 8000, I2S_DATA_BIT_WIDTH_16BIT, ...)
+
+Code change needed:
+  - Change 16000 to 8000 (or 11025) in the i2s.begin() call.
+  - That is it — recordWAV() will produce proportionally smaller output.
+
+3. REDUCING BIT DEPTH
+-----------------------
+Current: 16-bit (65,536 levels)
+
+  8-bit PCM (256 levels):
+    - File size reduction: 50%.
+    - 20 seconds: 640 KB -> 320 KB (at 16 kHz).
+    - Combined with 8 kHz: 640 KB -> 160 KB.
+    - Quality impact: ~48 dB SNR vs ~96 dB for 16-bit. Audible hiss,
+      especially during quiet passages.
+    - On ESP32: cannot do this via recordWAV() — that function always
+      outputs 16-bit. You must read raw samples and truncate:
+
+        i2s.read(raw_samples, bytes_read);
+        for (i = 0; i < num_samples; i++) {
+            int16_t sample = ((int16_t*)raw_samples)[i];
+            int8_t  sample_8bit = (sample >> 8) + 128;  // offset binary
+            // write sample_8bit to file
+        }
+
+  4-bit PCM (16 levels):
+    - Hard cut: 75% reduction vs 16-bit.
+    - Quality: extremely poor. High noise floor, barely intelligible.
+    - Not recommended. Use IMA ADPCM instead (same 4:1 ratio, much better
+      quality).
+
+  8-bit mu-law / A-law:
+    - Non-linear 8-bit encoding: gives ~12-13 bits of dynamic range in
+      8 bits.
+    - Standard for telephony (G.711).
+    - File size: same as 8-bit PCM (50% of 16-bit).
+    - Quality: much better than linear 8-bit PCM for quiet sounds, but
+      still has audible quantisation.
+    - Requires a lookup table or companding formula (C code).
+
+4. COMBINED BEST EFFORT (no compression library)
+--------------------------------------------------
+  Settings: 8 kHz sample rate + 8-bit mu-law
+  File size for 20 seconds: ~160 KB
+  Quality: acceptable for voice recording (dictation, voice notes)
+  Code complexity: minimal (loop over samples + table lookup)
+
+  vs IMA ADPCM (160 KB with much better quality at same size).
+
+5. SUMMARY TABLE
+-----------------
+| Config                   | Size (20s) | Quality               | Code Changes |
+|--------------------------|------------|-----------------------|-------------|
+| 16-bit / 16 kHz (current)| 640 KB     | Reference             | None        |
+| 16-bit / 8 kHz           | 320 KB     | Good (telephone)      | 1 line      |
+| 8-bit / 16 kHz           | 320 KB     | Fair (noisy)          | Moderate    |
+| 8-bit / 8 kHz            | 160 KB     | Poor                  | Moderate    |
+| mu-law / 8 kHz           | 160 KB     | Fair (better than PCM)| Moderate    |
+| IMA ADPCM / 16 kHz       | 160 KB     | Good                  | Moderate    |
+| 8-bit / 8 kHz mono       | 160 KB     | Poor                  | Moderate    |
+
+Bottom line: dropping to 8 kHz sample rate alone is the easiest win
+(1 line change, 50% space saving). Beyond that, IMA ADPCM gives the
+best quality-to-space ratio without heavy computation.

@@ -1,0 +1,215 @@
+total 35G
+-rw-r--r--  1 jamesbrown jamesbrown 1021M Aug 24  2044 ü╔?ü╔?
+-rw-r--r--  1 jamesbrown jamesbrown 1021M Aug 24  2044 ü╔?ü╔?
+-rw-r--r--  1 jamesbrown jamesbrown 1021M Aug 24  2044 ü╔?ü╔?
+-rw-r--r--  1 jamesbrown jamesbrown 1021M Aug 24  2044 ü╔?ü╔?
+-rw-r--r--  1 jamesbrown jamesbrown 1021M Aug 24  2044 ü╔?ü╔?
+-rw-r--r--  1 jamesbrown jamesbrown 1021M Aug 24  2044 ü╔?ü╔?
+-rw-r--r--  1 jamesbrown jamesbrown 1021M Aug 24  2044 ü╔?ü╔?
+-rw-r--r--  1 jamesbrown jamesbrown 1021M Aug 24  2044 ü╔?ü╔?
+drwxr-xr-x 10 jamesbrown jamesbrown   32K Apr  9 22:44 System Volume Information
+-rw-r--r--  1 jamesbrown jamesbrown  1.1G Mar 24  2023 B_MSC
+-rw-r--r--  1 jamesbrown jamesbrown  1.1G Mar 24  2023 B_MSC
+-rw-r--r--  1 jamesbrown jamesbrown  1.1G Mar 24  2023 B_MSC
+-rw-r--r--  1 jamesbrown jamesbrown  1.1G Mar 24  2023 B_MSC
+-rw-r--r--  1 jamesbrown jamesbrown  1.1G Mar 24  2023 B_MSC
+-rw-r--r--  1 jamesbrown jamesbrown  1.1G Mar 24  2023 B_MSC
+-rw-r--r--  1 jamesbrown jamesbrown  1.1G Mar 24  2023 B_MSC
+-rw-r--r--  1 jamesbrown jamesbrown  1.1G Mar 24  2023 B_MSC
+-rw-r--r--  1 jamesbrown jamesbrown     0 Oct 12  2019 .2
+-rw-r--r--  1 jamesbrown jamesbrown     0 Oct 12  2019 .2
+-rw-r--r--  1 jamesbrown jamesbrown     0 Oct 12  2019 .2
+-rw-r--r--  1 jamesbrown jamesbrown     0 Oct 12  2019 .2
+-rw-r--r--  1 jamesbrown jamesbrown     0 Oct 12  2019 .2
+-rw-r--r--  1 jamesbrown jamesbrown     0 Oct 12  2019 .2
+-rw-r--r--  1 jamesbrown jamesbrown     0 Oct 12  2019 .2
+-rw-r--r--  1 jamesbrown jamesbrown     0 Oct 12  2019 .2
+-rw-r--r--  1 jamesbrown jamesbrown  1.4G Oct 16  2005 tÜ╬?·
+-rw-r--r--  1 jamesbrown jamesbrown  1.4G Oct 16  2005 tÜ╬?·
+-rw-r--r--  1 jamesbrown jamesbrown  1.4G Oct 16  2005 tÜ╬?·
+-rw-r--r--  1 jamesbrown jamesbrown  1.4G Oct 16  2005 tÜ╬?·
+-rw-r--r--  1 jamesbrown jamesbrown  1.4G Oct 16  2005 tÜ╬?·
+-rw-r--r--  1 jamesbrown jamesbrown  1.4G Oct 16  2005 tÜ╬?·
+-rw-r--r--  1 jamesbrown jamesbrown  1.4G Oct 16  2005 tÜ╬?·
+-rw-r--r--  1 jamesbrown jamesbrown  1.4G Oct 16  2005 tÜ╬?·
+-rw-r--r--  1 jamesbrown jamesbrown     0 Mar  4  1985 à.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Mar  4  1985 ç.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Mar  4  1985 e.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Mar  4  1985 è.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Mar  4  1985 j.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Mar  4  1985 p.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Mar  4  1985 u.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Mar  4  1985 z.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Aug  1  1980 öû<.Φ
+-rw-r--r--  1 jamesbrown jamesbrown     0 Aug  1  1980 öû<.Φ
+-rw-r--r--  1 jamesbrown jamesbrown     0 Aug  1  1980 öû<.Φ
+-rw-r--r--  1 jamesbrown jamesbrown     0 Aug  1  1980 öû<.Φ
+-rw-r--r--  1 jamesbrown jamesbrown     0 Aug  1  1980 öû<.Φ
+-rw-r--r--  1 jamesbrown jamesbrown     0 Aug  1  1980 öû<.Φ
+-rw-r--r--  1 jamesbrown jamesbrown     0 Aug  1  1980 öû<.Φ
+-rw-r--r--  1 jamesbrown jamesbrown     0 Aug  1  1980 öû<.Φ
+-rw-r--r--  1 jamesbrown jamesbrown  961M Jun 12  1980 O.
+-rw-r--r--  1 jamesbrown jamesbrown  961M Jun 12  1980 O.
+-rw-r--r--  1 jamesbrown jamesbrown  961M Jun 12  1980 O.
+-rw-r--r--  1 jamesbrown jamesbrown  961M Jun 12  1980 O.
+-rw-r--r--  1 jamesbrown jamesbrown  961M Jun 12  1980 O.
+-rw-r--r--  1 jamesbrown jamesbrown  961M Jun 12  1980 O.
+-rw-r--r--  1 jamesbrown jamesbrown  961M Jun 12  1980 O.
+-rw-r--r--  1 jamesbrown jamesbrown  961M Jun 12  1980 O.
+-rw-r--r--  1 jamesbrown jamesbrown  6.4M Feb  3  1980 .n
+-rw-r--r--  1 jamesbrown jamesbrown  6.4M Feb  3  1980 .n
+-rw-r--r--  1 jamesbrown jamesbrown  6.4M Feb  3  1980 .n
+-rw-r--r--  1 jamesbrown jamesbrown  6.4M Feb  3  1980 .n
+-rw-r--r--  1 jamesbrown jamesbrown  6.4M Feb  3  1980 .n
+-rw-r--r--  1 jamesbrown jamesbrown  6.4M Feb  3  1980 .n
+-rw-r--r--  1 jamesbrown jamesbrown  6.4M Feb  3  1980 .n
+-rw-r--r--  1 jamesbrown jamesbrown  6.4M Feb  3  1980 .n
+-rw-r--r--  1 jamesbrown jamesbrown  129K Jan  2  1980 4é7@Hé7@.lé7
+-rw-r--r--  1 jamesbrown jamesbrown  129K Jan  2  1980 4é7@Hé7@.lé7
+-rw-r--r--  1 jamesbrown jamesbrown  129K Jan  2  1980 4é7@Hé7@.lé7
+-rw-r--r--  1 jamesbrown jamesbrown  129K Jan  2  1980 4é7@Hé7@.lé7
+-rw-r--r--  1 jamesbrown jamesbrown  129K Jan  2  1980 4é7@Hé7@.lé7
+-rw-r--r--  1 jamesbrown jamesbrown  129K Jan  2  1980 4é7@Hé7@.lé7
+-rw-r--r--  1 jamesbrown jamesbrown  129K Jan  2  1980 4é7@Hé7@.lé7
+-rw-r--r--  1 jamesbrown jamesbrown  129K Jan  2  1980 4é7@Hé7@.lé7
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ⁿÖ╬?.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ⁿÖ╬?.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ⁿÖ╬?.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ⁿÖ╬?.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ⁿÖ╬?.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ⁿÖ╬?.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ⁿÖ╬?.
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ⁿÖ╬?.
+-rw-r--r--  1 jamesbrown jamesbrown  214K Jan  1  1980 image13.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  219K Jan  1  1980 image12.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  217K Jan  1  1980 image11.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  218K Jan  1  1980 image10.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  216K Jan  1  1980 image9.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  219K Jan  1  1980 image8.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  217K Jan  1  1980 image7.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  223K Jan  1  1980 image6.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  225K Jan  1  1980 image5.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  225K Jan  1  1980 image4.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  229K Jan  1  1980 image3.jpg
+-rw-r--r--  1 jamesbrown jamesbrown  241K Jan  1  1980 image2.jpg
+-rw-r--r--  1 jamesbrown jamesbrown   50K Jan  1  1980 image1.jpg
+-rw-r--r--  1 jamesbrown jamesbrown   64K Jan  1  1980 #.
+-rw-r--r--  1 jamesbrown jamesbrown   64K Jan  1  1980 #.
+-rw-r--r--  1 jamesbrown jamesbrown   64K Jan  1  1980 #.
+-rw-r--r--  1 jamesbrown jamesbrown   64K Jan  1  1980 #.
+-rw-r--r--  1 jamesbrown jamesbrown   64K Jan  1  1980 #.
+-rw-r--r--  1 jamesbrown jamesbrown   64K Jan  1  1980 #.
+-rw-r--r--  1 jamesbrown jamesbrown   64K Jan  1  1980 #.
+-rw-r--r--  1 jamesbrown jamesbrown   64K Jan  1  1980 #.
+-rw-r--r--  1 jamesbrown jamesbrown    24 Jan  1  1980     
+
+-rw-r--r--  1 jamesbrown jamesbrown    24 Jan  1  1980     
+
+-rw-r--r--  1 jamesbrown jamesbrown    24 Jan  1  1980     
+
+-rw-r--r--  1 jamesbrown jamesbrown    24 Jan  1  1980     
+
+-rw-r--r--  1 jamesbrown jamesbrown    24 Jan  1  1980     
+
+-rw-r--r--  1 jamesbrown jamesbrown    24 Jan  1  1980     
+
+-rw-r--r--  1 jamesbrown jamesbrown    24 Jan  1  1980     
+
+-rw-r--r--  1 jamesbrown jamesbrown    24 Jan  1  1980     
+
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ≡"
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ≡"
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ≡"
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ≡"
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ≡"
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ≡"
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ≡"
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ≡"
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 A8B38D8
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 A8B38D8
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 A8B38D8
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 A8B38D8
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 A8B38D8
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 A8B38D8
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 A8B38D8
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 A8B38D8
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ∞e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ∞e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ∞e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ∞e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ∞e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ∞e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ∞e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 ∞e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 e
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 e
+-rw-r--r--  1 jamesbrown jamesbrown   256 Jan  1  1980 É∞╔?
+-rw-r--r--  1 jamesbrown jamesbrown   256 Jan  1  1980 É∞╔?
+-rw-r--r--  1 jamesbrown jamesbrown   256 Jan  1  1980 É∞╔?
+-rw-r--r--  1 jamesbrown jamesbrown   256 Jan  1  1980 É∞╔?
+-rw-r--r--  1 jamesbrown jamesbrown   256 Jan  1  1980 É∞╔?
+-rw-r--r--  1 jamesbrown jamesbrown   256 Jan  1  1980 É∞╔?
+-rw-r--r--  1 jamesbrown jamesbrown   256 Jan  1  1980 É∞╔?
+-rw-r--r--  1 jamesbrown jamesbrown   256 Jan  1  1980 É∞╔?
+-rw-r--r--  1 jamesbrown jamesbrown   65K Jan  1  1980 Éπ<°
+-rw-r--r--  1 jamesbrown jamesbrown   65K Jan  1  1980 Éπ<°
+-rw-r--r--  1 jamesbrown jamesbrown   65K Jan  1  1980 Éπ<°
+-rw-r--r--  1 jamesbrown jamesbrown   65K Jan  1  1980 Éπ<°
+-rw-r--r--  1 jamesbrown jamesbrown   65K Jan  1  1980 Éπ<°
+-rw-r--r--  1 jamesbrown jamesbrown   65K Jan  1  1980 Éπ<°
+-rw-r--r--  1 jamesbrown jamesbrown   65K Jan  1  1980 Éπ<°
+-rw-r--r--  1 jamesbrown jamesbrown   65K Jan  1  1980 Éπ<°
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 └Ñao
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 └Ñao
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 └Ñao
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 └Ñao
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 └Ñao
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 └Ñao
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 └Ñao
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 └Ñao
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 P32S3
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 P32S3
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 P32S3
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 P32S3
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 P32S3
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 P32S3
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 P32S3
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 P32S3
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sb.html
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sb.html
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sb.html
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sb.html
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sb.html
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sb.html
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sb.html
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sb.html
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sif Syst.ems
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sif Syst.ems
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sif Syst.ems
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sif Syst.ems
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sif Syst.ems
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sif Syst.ems
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sif Syst.ems
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 sif Syst.ems
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 XBXB
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 XBXB
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 XBXB
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 XBXB
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 XBXB
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 XBXB
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 XBXB
+-rw-r--r--  1 jamesbrown jamesbrown     0 Jan  1  1980 XBXB
+d?????????  ? ?          ?              ?            ? docs.esp.res
+d?????????  ? ?          ?              ?            ? docs.esp.res
+d?????????  ? ?          ?              ?            ? docs.esp.res
+d?????????  ? ?          ?              ?            ? docs.esp.res
+d?????????  ? ?          ?              ?            ? docs.esp.res
+d?????????  ? ?          ?              ?            ? docs.esp.res
+d?????????  ? ?          ?              ?            ? docs.esp.res
+d?????????  ? ?          ?              ?            ? docs.esp.res

@@ -1,0 +1,30 @@
+total 6.2M
+drwxr-xr-x 2 jamesbrown jamesbrown  32K Apr  9 22:44 System Volume Information
+-rw-r--r-- 1 jamesbrown jamesbrown 219K Jan  1  1980 image28.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 220K Jan  1  1980 image27.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 205K Jan  1  1980 image26.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 224K Jan  1  1980 image25.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 218K Jan  1  1980 image24.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 232K Jan  1  1980 image23.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 214K Jan  1  1980 image22.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 211K Jan  1  1980 image21.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 213K Jan  1  1980 image20.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 212K Jan  1  1980 image19.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 211K Jan  1  1980 image18.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 217K Jan  1  1980 image17.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 216K Jan  1  1980 image16.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 214K Jan  1  1980 image15.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 212K Jan  1  1980 image14.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 214K Jan  1  1980 image13.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 219K Jan  1  1980 image12.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 217K Jan  1  1980 image11.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 218K Jan  1  1980 image10.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 216K Jan  1  1980 image9.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 219K Jan  1  1980 image8.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 217K Jan  1  1980 image7.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 223K Jan  1  1980 image6.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 225K Jan  1  1980 image5.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 225K Jan  1  1980 image4.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 229K Jan  1  1980 image3.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown 241K Jan  1  1980 image2.jpg
+-rw-r--r-- 1 jamesbrown jamesbrown  50K Jan  1  1980 image1.jpg

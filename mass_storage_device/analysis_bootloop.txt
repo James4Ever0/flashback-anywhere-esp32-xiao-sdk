@@ -1,0 +1,106 @@
+BOOT LOOP ANALYSIS - mass_storage_device.ino
+=============================================
+Board: Xiao ESP32-S3
+USB Mode: UART0 hardware CDC (not TinyUSB)
+
+
+ROOT CAUSE: USBMSC requires TinyUSB, but board is in UART0-CDC mode (CRITICAL)
+--------------------------------------------------------------------------------
+The Xiao ESP32-S3 has two USB modes in Arduino:
+
+  1. UART0 hardware CDC — Serial works via UART0 -> built-in USB-Serial-JTAG
+     controller. TinyUSB is NOT running. USBMSC class does not work in this mode.
+
+  2. TinyUSB mode — Serial becomes a TinyUSB CDC interface. TinyUSB stack IS
+     running. USBMSC can register as an additional interface.
+
+The code uses `USBMSC msc` (line 17) which ultimately calls into TinyUSB APIs
+to register a Mass Storage Class interface. In UART0-CDC mode, TinyUSB is never
+initialized, so `msc.begin()` accesses uninitialized TinyUSB state -> crash ->
+watchdog reset -> boot loop.
+
+The separate `USBCDC _CDCSerial` declaration (line 18) is also problematic:
+in UART0-CDC mode, this tries to create an additional TinyUSB CDC interface on
+a stack that isn't running.
+
+Both `USBMSC` and `USBCDC` on ESP32-S3 are wrappers around TinyUSB, and neither
+works without the TinyUSB stack initialized.
+
+
+SECONDARY: _CDCSerial used before begin()
+-------------------------------------------
+Even in TinyUSB mode (after switching), the SD card constructor at line 72-75
+receives `_CDCSerial` as `Stream&` and calls `m_debug.println()` immediately
+(SDCardIdf.cpp:34). This happens before `_CDCSerial.begin()` at line 158.
+
+Order must be: USB.begin() -> _CDCSerial.begin() -> SD card init -> msc.begin()
+
+
+DO I NEED TO CHANGE USB MODE IN CONFIG?
+-----------------------------------------
+YES. You must switch from "UART0 hardware CDC" to "TinyUSB" mode.
+
+In PlatformIO (platformio.ini), add:
+    board_build.arduino.usb_mode = tinyusb
+
+In Arduino IDE, select "TinyUSB" from Tools -> USB Mode.
+
+
+WILL I LOSE SERIAL CONNECTION?
+-------------------------------
+NO. In TinyUSB mode, `Serial` becomes a TinyUSB CDC serial interface instead of
+the hardware UART0 CDC. From your computer's perspective it still appears as a
+serial port — same baud rate (115200), same monitor/terminal usage.
+
+The only difference: in TinyUSB mode, you do NOT need to match the baud rate in
+your serial monitor — the TinyUSB CDC serial ignores baud rate settings. Any
+baud rate will work.
+
+
+ADDITIONAL CLEANUP
+-------------------
+The explicit `USBCDC _CDCSerial` declaration (line 18) is redundant. In TinyUSB
+mode, `Serial` is already a `USBCDC` instance. You can remove `_CDCSerial` and
+use `Serial` directly throughout the code, or keep it if you intentionally want
+a second CDC interface (two serial ports over USB). The SD card classes take a
+`Stream&`, so either works.
+
+
+CORRECTED setup() ORDER (for TinyUSB mode)
+-------------------------------------------
+
+    void setup()
+    {
+      pinMode(GPIO_NUM_2, OUTPUT);
+
+      // 1. Initialize USB stack first (required for both Serial CDC and MSC)
+      USB.begin();
+      Serial.begin(115200);     // or _CDCSerial.begin(115200)
+
+      // 2. Then initialize SD card (USB is up, Serial is safe to print)
+      card = new SDCardLazyWrite(Serial, "/sd", ...);
+
+      // 3. Check SD card init
+      if (card->getSectorCount() == 0) {
+        Serial.println("ERROR: SD card init failed!");
+        return;
+      }
+
+      // 4. Register and start MSC
+      msc.vendorID("ESP32");
+      msc.productID("USB_MSC");
+      msc.productRevision("1.0");
+      msc.onRead(onRead);
+      msc.onWrite(onWrite);
+      msc.onStartStop(onStartStop);
+      msc.mediaPresent(true);
+      msc.begin(card->getSectorCount(), card->getSectorSize());
+    }
+
+
+TL;DR
+-----
+- Switch board USB mode to "TinyUSB" in PlatformIO/Arduino config — this fixes
+  the boot loop by making the TinyUSB stack available for USBMSC.
+- Reorder setup(): USB.begin() first, then Serial, then SD card, then msc.
+- Serial still works after switching modes — no connectivity loss.

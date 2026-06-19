@@ -1,0 +1,11 @@
+visual fov is too small. shall enlarge that.
+
+cannot get smart phone display, cannot get pc display
+
+camera pixel is too low.
+
+consider following ideas:
+
+- place agents to collect visual from desktop environments, and android environments
+- only use the camera to collect real world data (partially)
+- use motors to spin the camera, make it towards interesting areas

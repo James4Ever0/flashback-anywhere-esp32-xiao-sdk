@@ -1,0 +1,301 @@
+IMA ADPCM Format: Encoding, File Extension & FFmpeg Decoding
+=============================================================
+Reference: audio_capture.ino (ESP32-S3 XIAO I2S audio capture)
+
+1. WHAT IS IMA ADPCM?
+----------------------
+IMA ADPCM (Interactive Multimedia Association Adaptive Differential
+Pulse-Code Modulation) is a lossy compression scheme that:
+
+  - Encodes the DIFFERENCE between successive samples, not the samples
+    themselves.
+  - Uses an adaptive step size (one of 89 quantized steps) based on the
+    signal slope.
+  - Compresses each 16-bit PCM sample into a 4-bit nibble: 4:1 ratio.
+  - Is extremely lightweight: requires only addition, subtraction, and a
+    small lookup table. No floating point, no multiplications.
+
+2. FILE EXTENSION
+------------------
+There is no single standard extension. Common conventions:
+
+  .wav  — Standard WAV container with format code 0x11 (IMA ADPCM).
+         This is the most portable option. Most audio tools and FFmpeg
+         recognize it.
+
+  .ima  — Non-standard. Used by some embedded projects. Not recognized
+         by FFmpeg or media players without special handling.
+
+  .adpcm — Also non-standard. Sometimes used for raw ADPCM data without
+          a container header.
+
+Recommended: Use .wav with WAV header format code 0x11. This way FFmpeg
+and other tools can open it directly.
+
+Alternatively, store raw ADPCM nibbles as a .ima or .adpcm file, and
+provide a separate header or configuration (sample rate, channels) for
+decoding.
+
+3. IMA ADPCM ENCODING (HOW TO DO IT ON ESP32)
+-----------------------------------------------
+
+3a. The Step Table
+
+The IMA ADPCM standard defines 89 step sizes:
+
+  const uint16_t step_table[89] = {
+      7,    8,    9,    10,   11,   12,   13,   14,   16,   17,
+      19,   21,   23,   25,   28,   31,   34,   37,   41,   45,
+      50,   55,   60,   66,   73,   80,   88,   97,   107,  118,
+      130,  143,  157,  173,  190,  209,  230,  253,  279,  307,
+      337,  371,  408,  449,  494,  544,  598,  658,  724,  796,
+      876,  963,  1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066,
+      2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358,
+      5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635,
+      13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086,
+      29794, 32767
+  };
+
+3b. The Index Adjust Table
+
+  const int8_t index_adjust[8] = {
+      -1, -1, -1, -1, 2, 4, 6, 8
+  };
+
+3c. Encoder Function
+
+  void encode_ima_adpcm(int16_t sample,
+                         int16_t *prev_sample,
+                         int16_t *prev_index,
+                         uint8_t *nibble) {
+      int16_t diff = sample - *prev_sample;
+      uint8_t code = 0;
+      uint16_t step = step_table[*prev_index];
+      int16_t diff_abs = (diff < 0) ? -diff : diff;
+      int16_t quant = 0;
+
+      // Sign bit
+      if (diff < 0) code = 8;
+
+      // Quantize diff relative to step size
+      quant = step >> 3;
+      if (diff_abs >= step) { code |= 4; diff_abs -= step; quant += step; }
+      step >>= 1;
+      if (diff_abs >= step) { code |= 2; diff_abs -= step; quant += step; }
+      step >>= 1;
+      if (diff_abs >= step) { code |= 1; quant += step; }
+
+      // Reconstruct predicted sample (for encoder feedback loop)
+      if (code & 8)
+          *prev_sample -= quant;
+      else
+          *prev_sample += quant;
+
+      // Clamp to 16-bit range
+      if (*prev_sample > 32767) *prev_sample = 32767;
+      if (*prev_sample < -32768) *prev_sample = -32768;
+
+      // Update index
+      *prev_index += index_adjust[code & 7];
+      if (*prev_index < 0) *prev_index = 0;
+      if (*prev_index > 88) *prev_index = 88;
+
+      *nibble = code & 0x0f;
+  }
+
+3d. Packing Nibbles
+
+Two 4-bit nibbles are packed into one byte. Common convention:
+  - First sample  -> low nibble (bits 0-3)
+  - Second sample -> high nibble (bits 4-7)
+
+  uint8_t pack_nibbles(uint8_t nib1, uint8_t nib2) {
+      return (nib2 << 4) | (nib1 & 0x0f);
+  }
+
+3e. Encoding Loop (for use on ESP32)
+
+  // State
+  int16_t prev_sample = 0;
+  int16_t prev_index = 0;
+  uint8_t adpcm_byte;
+  int nibble_count = 0;
+
+  // For each 16-bit PCM sample from I2S:
+  uint8_t nibble;
+  encode_ima_adpcm(sample, &prev_sample, &prev_index, &nibble);
+
+  if (nibble_count % 2 == 0) {
+      adpcm_byte = nibble;  // store in low nibble
+  } else {
+      adpcm_byte |= (nibble << 4);  // pack in high nibble
+      // write adpcm_byte to file
+      fwrite(&adpcm_byte, 1, 1, file);
+  }
+  nibble_count++;
+
+4. STORING AS WAV WITH IMA ADPCM
+----------------------------------
+To make a playable .wav file, write a standard RIFF/WAV header with
+format code 0x11, then the raw ADPCM data.
+
+WAV header for IMA ADPCM (mono, 16 kHz):
+
+  Offset  Size  Value     Field
+  ------  ----  -----     -----
+  0       4     "RIFF"
+  4       4     filesize-8  (RIFF chunk size)
+  8       4     "WAVE"
+  12      4     "fmt "
+  16      4     20          (subchunk1 size for ADPCM)
+  20      2     0x11        (audio format: IMA ADPCM)
+  22      2     1           (channels: mono)
+  24      4     16000       (sample rate)
+  28      4     32000       (byte rate: sample_rate * channels * 2)
+                              NOTE: byte rate in header = sample_rate *
+                              channels * bits_per_sample/8, but for ADPCM
+                              this is defined as sample_rate * channels *
+                              block_align / samples_per_block.
+                              Simplified: use sample_rate * channels * 2
+                              (some players use it, others ignore it).
+  32      2     2           (block align: see below)
+  34      2     4           (bits per sample: 4)
+  36      2     0           (extra param size)
+  38      2     256         (samples per block)
+  40      4     "data"
+  44      4     datasize
+  48      ...   adpcm data
+
+NOTE: Proper WAV IMA ADPCM requires "blocks". Each block is independently
+decodable:
+  - Block header: 2 bytes predicted sample + 1 byte index + 1 byte reserved
+  - Then N nibbles of ADPCM data (samples_per_block - 1)
+  - Block align = block header + (samples_per_block - 1 + 1) / 2
+  - For samples_per_block = 256: block_align = 4 + 128 = 132? Let's recalc:
+    Block header: 4 bytes (2 pred_sample, 1 index, 1 reserved)
+    ADPCM nibbles following: (256-1) = 255 nibbles = 127.5 bytes -> 128 bytes
+    Block align = 4 + 128 = 132 bytes
+
+Simpler approach: store raw ADPCM nibbles as a .ima file and decode with
+a custom tool or FFmpeg with the raw format (see section 5b).
+
+5. DECODING WITH FFMPEG
+-------------------------
+
+5a. From properly formatted WAV file (format 0x11):
+
+  ffmpeg -i recording.wav output.wav
+
+  This decodes IMA ADPCM back to 16-bit PCM WAV. FFmpeg detects the
+  format code 0x11 and uses its built-in ADPCM decoder automatically.
+
+  To convert to MP3:
+  ffmpeg -i recording.wav output.mp3
+
+  To get raw PCM:
+  ffmpeg -i recording.wav -f s16le -acodec pcm_s16le output.raw
+
+5b. From raw .ima / .adpcm file (raw nibbles, no header):
+
+  You must tell FFmpeg the exact parameters:
+
+  ffmpeg -f adpcm_ima_ws -ar 16000 -ac 1 -i input.ima output.wav
+
+  Where:
+    -f adpcm_ima_ws    : IMA ADPCM format (Westwood Studios variant —
+                          closest to the simple nibble packing described
+                          in section 3d)
+    -ar 16000          : sample rate
+    -ac 1              : mono
+
+  NOTE: FFmpeg's adpcm_ima_ws expects a specific framing. For raw nibbles
+  without any block structure, you may need:
+
+  ffmpeg -f adpcm_ima_qt -ar 16000 -ac 1 -i input.ima output.wav
+
+  (adpcm_ima_qt = QuickTime variant; adpcm_ima_wav = WAV variant)
+
+  However, raw nibble files are ambiguous — FFmpeg doesn't know sample
+  rate or channels from the file itself. The best approach for embedded
+  use is to wrap the data in a proper WAV header (section 4).
+
+5c. Verifying with FFmpeg:
+
+  ffprobe recording.wav
+
+  Shows format, bitrate, codec. For IMA ADPCM:
+    Stream #0:0: Audio: adpcm_ima_wav, 16000 Hz, mono, s16p, 32 kb/s
+
+  Note the bitrate: 16,000 samples/sec x 4 bits/sample = 64,000 bps
+  for mono. (FFmpeg may report differently depending on header fields.)
+
+5d. Full pipeline example (encode on ESP32, decode on PC):
+
+  ESP32 writes: raw.ima (raw nibbles)
+  On PC, convert to WAV:
+    # First wrap in a minimal WAV header (use a small Python script),
+    # or use FFmpeg with correct format:
+    ffmpeg -f adpcm_ima_ws -ar 16000 -ac 1 -i raw.ima decoded.wav
+
+5e. If FFmpeg fails to decode raw nibbles:
+
+  Use SoX (if installed) or a small Python script:
+
+  ```python
+  # decode_ima_adpcm.py
+  import sys
+  import struct
+
+  step_table = [7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,
+      45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,
+      279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,
+      1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,
+      4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,
+      13899,15289,16818,18500,20350,22385,24623,27086,29794,32767]
+
+  index_adjust = [-1,-1,-1,-1,2,4,6,8]
+
+  def decode_ima_adpcm(data, num_samples):
+      samples = []
+      prev = 0
+      index = 0
+      for byte in data:
+          for nibble in [byte & 0x0f, (byte >> 4) & 0x0f]:
+              if len(samples) >= num_samples:
+                  break
+              step = step_table[index]
+              diff = step >> 3
+              if nibble & 1: diff += step >> 2
+              if nibble & 2: diff += step >> 1
+              if nibble & 4: diff += step
+              if nibble & 8: diff = -diff
+              prev += diff
+              if prev > 32767: prev = 32767
+              if prev < -32768: prev = -32768
+              samples.append(prev)
+              index += index_adjust[nibble & 7]
+              if index < 0: index = 0
+              if index > 88: index = 88
+      return samples
+
+  with open(sys.argv[1], 'rb') as f:
+      data = f.read()
+  samples = decode_ima_adpcm(data, len(data) * 2)
+  with open('decoded.raw', 'wb') as f:
+      for s in samples:
+          f.write(struct.pack('<h', s))
+  print(f"Decoded {len(samples)} samples -> decoded.raw (16-bit PCM)")
+  ```
+
+  Then convert raw PCM to WAV:
+  ffmpeg -f s16le -ar 16000 -ac 1 -i decoded.raw decoded.wav
+
+6. RECOMMENDED APPROACH FOR ESP32
+-----------------------------------
+  1. Implement the encode_ima_adpcm() function from section 3c.
+  2. On every I2S sample, encode to a nibble, pack two nibbles into a byte.
+  3. Write packed bytes to SD card as a file (e.g., recording.ima).
+  4. On PC, use the Python decoder script above + ffmpeg to convert to WAV.
+
+  For maximum portability, write a proper WAV header with IMA ADPCM format
+  code 0x11 (section 4) — then any tool including FFmpeg opens it directly.

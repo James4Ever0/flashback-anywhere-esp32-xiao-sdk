@@ -1,0 +1,5 @@
+leave a xt30 port on glass side
+
+carry the battery on neck over xt30 wire
+
+since 0.5mm fpc 24pin is not very good to solder

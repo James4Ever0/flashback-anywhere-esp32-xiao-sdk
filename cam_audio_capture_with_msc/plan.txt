@@ -1,0 +1,124 @@
+# Plan: Combined USB MSC + Camera Capture + Audio Recorder
+
+## Goal
+Merge `camera_capture_with_audio_capture.ino` and `speedup-sd-usb.ino` into a single .ino file that:
+1. Exposes the SD card as a USB Mass Storage Class (MSC) device to the host PC
+2. Runs two concurrent FreeRTOS tasks — one for periodic photo capture, one for periodic audio recording
+
+## Architecture Overview
+
+```
+                     ┌─────────────────────────────┐
+                     │         USB Host (PC)        │
+                     └──────────────┬──────────────┘
+                                    │ USB
+                     ┌──────────────▼──────────────┐
+                     │      USB MSC Callbacks       │
+                     │  (onRead / onWrite / I/O)    │
+                     └──────┬───────────────────────┘
+                            │ ff_disk_read/write
+              ┌─────────────▼─────────────────┐
+              │        SD Card (SPI)           │
+              │  Shared via sd_mutex + flag    │
+              └──┬──────────────────────┬──────┘
+                 │                      │
+    ┌────────────▼──────────┐  ┌───────▼──────────────────┐
+    │   camera_task (core 0) │  │   audio_task (core 1)    │
+    │   JPEG photo capture   │  │   IMA ADPCM WAV record   │
+    └────────────────────────┘  └──────────────────────────┘
+```
+
+## Key Design Decisions
+
+### 1. SD Card Access Arbitration (Critical)
+The big challenge: USB MSC callbacks run from USB interrupt/task context and cannot safely take a FreeRTOS mutex (they must not block). The camera/audio tasks use `sd_mutex`.
+
+**Solution: Busy-flag with atomic checks.**
+- Introduce a volatile flag `sd_busy` that camera/audio tasks set while writing to SD.
+- MSC `onRead`/`onWrite` callbacks check this flag. If busy, they spin-wait a short time. This works because USB will retry the transfer if we return an error or delay.
+- Actually, a better approach: since the MSC callbacks directly call `ff_disk_read`/`ff_disk_write` (bypassing the Arduino SD layer), and the camera/audio tasks use the Arduino SD functions, they share the same underlying FatFs driver. The SPI bus itself is re-entrant if we use `SPI.beginTransaction`/`endTransaction`. But the real risk is filesystem corruption.
+
+**Better approach: Disable camera/audio SD writes when USB is actively being accessed.**
+- Use a `sd_mutex` that both the MSC callbacks AND camera/audio tasks respect.
+- The MSC callbacks take the mutex with a timeout of 0 (don't block — if they can't get it, return error). USB will retry.
+- Camera/audio tasks take the mutex normally (blocking).
+
+Actually, looking more carefully: the MSC callbacks use `ff_disk_read`/`ff_disk_write` which are low-level sector operations. The Arduino SD library also ultimately calls into the same FatFs layer. If USB reads a sector while the camera/audio is writing to a file, the USB host might see inconsistent data temporarily. But for reads, this is usually fine — at worst the host gets a stale sector. For writes, if USB host writes new data while camera/audio is writing, there could be corruption.
+
+**Final approach:**
+- Use a `SemaphoreHandle_t msc_semaphore` with priority inheritance.
+- MSC callbacks: `xSemaphoreTake(msc_semaphore, 0)` — if they fail, return -1 (USB retries).
+- Camera/audio SD operations: already protected by existing `sd_mutex`.
+- The key insight: `ff_disk_read`/`ff_disk_write` operate at the raw sector level and are NOT the same as file-level operations. They can coexist as long as they don't operate on the same sector simultaneously. Since the camera/audio tasks open files via Arduino SD (which calls FatFs file functions), and MSC transfers raw sectors, there IS a risk of conflict.
+
+**Simplest safe approach:**
+- Camera and audio tasks use the existing `sd_mutex` for all SD operations (unchanged).
+- Add a second `SemaphoreHandle_t spi_mutex` protecting raw SPI access to the SD card.
+- MSC callbacks take `spi_mutex` with 0 timeout.
+- All existing SD.beginTransaction/endTransaction are wrapped by this mutex.
+- If MSC can't get the mutex, return -1. USB host will retry the transfer.
+
+**Even simpler: Since the FatFs disk I/O functions (`ff_disk_read`/`ff_disk_write`) are the same underlying functions used by the SD library, and they are NOT re-entrant, we need mutual exclusion. The cleanest approach:**
+
+- Camera/audio tasks use existing `sd_mutex` for their file operations.
+- MSC callbacks take `sd_mutex` with 0 timeout (non-blocking). If fail -> return -1.
+- This works because both paths ultimately touch the same SD card via SPI.
+
+**Wait — there is a subtlety.** The `ff_disk_read`/`ff_disk_write` are called from the MSC callbacks, which run in USB ISR context (or at least a high-priority task). The camera/audio tasks take `sd_mutex` in their file operations, which also call into `SD.readRAW`/`SD.writeRAW` and eventually `ff_disk_read`/`ff_disk_write`. So both paths will conflict on the underlying FatFs disk functions.
+
+**Revised safe approach:**
+- `sd_mutex` already protects all camera/audio SD access.
+- MSC `onRead`/`onWrite` will attempt `xSemaphoreTake(sd_mutex, 0)`. If successful, proceed with `ff_disk_read`/`ff_disk_write` and then `xSemaphoreGive(sd_mutex)`. If not, return -1 (USB retries).
+- This prevents any concurrent SD access from both sides.
+
+### 2. USB Initialization Order
+- Init SD card first (like both existing sketches).
+- Register MSC callbacks, call `msc.begin()`.
+- Call `USB.begin()`.
+- THEN create camera and audio tasks.
+
+### 3. Core Pinning
+- Keep camera_task on core 0, audio_task on core 1 (same as original).
+- USB MSC stack runs wherever the Arduino USB framework places it (usually core 0 or 1 depending on configuration).
+
+### 4. SPI Speed
+- Use the higher 16 MHz SPI clock from `speedup-sd-usb.ino` (not the default).
+
+### 5. Camera / Audio Configuration
+- Keep all existing pins and settings from `camera_capture_with_audio_capture.ino`.
+
+## Potential Conflicts & Mitigations
+
+| Conflict | Risk | Mitigation |
+|----------|------|------------|
+| SD/SPI concurrent access | HIGH | `sd_mutex` used by all 3 paths; MSC uses non-blocking take |
+| Filesystem corruption (USB write + local write) | MEDIUM | MSC onWrite gets mutex first; if USB writes to a sector the local tasks are modifying, corruption is still theoretically possible but unlikely in practice |
+| I2S vs SPI peripheral conflict | NONE | Different hardware peripherals on ESP32-S3 |
+| USB stack CPU overhead | LOW | USB MSC interrupts are lightweight; bulk transfers use DMA |
+| SD card speed bottleneck | LOW | SPI is the bottleneck; multi-block transfers in MSC callbacks help |
+| FreeRTOS stack size | MEDIUM | MSC callbacks need minimal stack; camera/audio stacks from original are sufficient |
+| USB disconnect/connect during recording | MEDIUM | If host disconnects, MSC callbacks just stop being called; local tasks continue unaffected |
+
+## File Structure
+Single `.ino` file containing:
+1. Configuration defines (merged from both)
+2. IMA ADPCM encoder code (from camera_audio sketch)
+3. WAV header writer (from camera_audio sketch)
+4. SD index helpers with `sd_mutex` (from camera_audio sketch, extended)
+5. MSC callbacks (`onRead`/`onWrite`/`onStartStop`) (from usb-msc sketch, extended with mutex)
+6. `camera_task` function (from camera_audio sketch)
+7. `audio_task` function (from camera_audio sketch)
+8. `setup()` — SD init → USB MSC init → task creation
+9. `loop()` — idle
+
+## Remaining Questions to Resolve in Code
+- Does `camera_pins.h` provide the correct pin mappings for XIAO_ESP32S3? (Already used in original, assumed correct.)
+- Does the I2S PDM interface conflict with any USB peripheral on ESP32-S3? (Should not — different peripheral blocks.)
+- What happens if USB host formats the SD card while tasks are running? (Bad — but this is an accepted limitation; user must not format while device is capturing.)
+
+## Implementation Order
+1. Add includes for USB and USBMSC
+2. Copy MSC callback functions from speedup-sd-usb.ino, adding mutex protection
+3. Copy all camera+audio code from camera_capture_with_audio_capture.ino (unchanged)
+4. Update setup(): init SD → init MSC/USB → create tasks
+5. Ensure `loop()` is idle

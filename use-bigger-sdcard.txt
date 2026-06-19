@@ -1,0 +1,1 @@
+possible to use bigger sd cards, once you format the first partition of your sdcard into fat32 and its size is within limit.

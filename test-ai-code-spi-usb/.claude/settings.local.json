@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//home/jamesbrown/.arduino15/packages/esp32/**)",
+      "Bash(find /home/jamesbrown/.arduino15/packages/esp32/tools/esp32s3-libs/3.3.7/ -name *.a)",
+      "Bash(find /home/jamesbrown/.arduino15/packages/esp32/ -name *.a -exec sh -c \"nm {} 2>/dev/null | grep -l \"\"disk_read\"\"\")",
+      "Bash(2)",
+      "Bash(find /home/jamesbrown/.arduino15/packages/esp32/hardware/esp32/3.3.7/ -name diskio* -o -name *.a)",
+      "Bash(nm /home/jamesbrown/.arduino15/packages/esp32/tools/esp32s3-libs/3.3.7/lib/libfatfs.a)"
+    ]
+  }
+}

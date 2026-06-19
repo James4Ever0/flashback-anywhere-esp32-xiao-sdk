@@ -1,0 +1,74 @@
+Plan: Combine Camera Capture + IMA ADPCM Audio Record
+=====================================================
+
+Goal
+----
+Merge camera_capture.ino and ima_adpcm_audio_record.ino into a single sketch
+that runs two FreeRTOS tasks concurrently with no deepsleep.
+
+Architecture
+------------
+Two FreeRTOS tasks pinned to separate cores (if possible) or time-sliced:
+
+  Task 1: camera_task  - takes a JPEG photo every PHOTO_INTERVAL seconds
+  Task 2: audio_task   - records IMA ADPCM audio for AUDIO_DURATION seconds per file
+
+Configuration (all #define at top of sketch)
+---------------------------------------------
+  PHOTO_INTERVAL       - seconds between photos (default 5)
+  AUDIO_DURATION       - seconds per audio file (default 20)
+  SAMPLE_RATE          - IMA ADPCM sample rate (default 16000)
+  SD_CS_PIN            - SD card chip-select pin (21)
+  PDM_DIN_PIN          - PDM mic data in pin (42)
+  PDM_CLK_PIN          - PDM mic clock pin (41)
+  DEBUG_MODE           - enable verbose serial output
+
+Filename Indexing (persistent counters on SD card)
+---------------------------------------------------
+  Photo counter  stored in /photo_idx.txt  -> filenames: /photo_1.jpg, /photo_2.jpg, ...
+  Audio counter  stored in /audio_idx.txt  -> filenames: /audio_1.wav, /audio_2.wav, ...
+
+  Protocol:
+    1. Read file -> parse integer (default 1 if missing/empty)
+    2. Use integer to construct filename
+    3. Perform capture/record operation
+    4. Increment integer
+    5. Overwrite index file with new value
+
+Fault Tolerance
+----------------
+  - If SD read/write fails, retry the whole task cycle (don't crash)
+  - If camera init fails, camera_task logs error and retries on next interval
+  - If I2S init fails, audio_task logs error and retries on next cycle
+  - Individual capture failures log but do not halt the other task
+
+Shared Resources / Pin Conflicts
+---------------------------------
+  - SD card (SPI, CS=21): shared — use mutex or sequential access
+  - I2S PDM mic (data=42, clk=41): audio_task only
+  - Camera (XIAO S3 Sense pins via camera_pins.h): camera_task only
+  - Serial: both tasks may log — fine for debug
+
+Implementation Steps
+---------------------
+1.  Create combined .ino file
+2.  Declare shared init flags and FreeRTOS task handles
+3.  Write helper function read_index(const char* path) -> int
+4.  Write helper function write_index(const char* path, int value)
+5.  Write camera_task function (init camera, loop: capture + index + delay)
+6.  Write audio_task function (init I2S, loop: record + index + delay)
+7.  In setup(): init Serial, SD, then create both FreeRTOS tasks with
+    xTaskCreatePinnedToCore(), do NOT call deepsleep
+8.  Leave loop() empty or add a small delay
+
+Files to create
+---------------
+  /home/jamesbrown/Desktop/works/esp32cam-xiao-sdk/camera_capture_with_audio_capture/
+    camera_capture_with_audio_capture.ino   - main combined sketch
+    camera_pins.h                           - copied from camera_capture project
+
+Pin References
+--------------
+  Camera pins:  via camera_pins.h (XIAO_ESP32S3 Sense)
+  PDM mic:      data=42, clk=41
+  SD card:      CS=21

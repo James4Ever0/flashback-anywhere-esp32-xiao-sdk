@@ -1,0 +1,36 @@
+XIAO
+产品资料
+Seeed xiao各型号资料链接：
+Seeed xiao SAMD21 ：https://wiki.seeedstudio.com/Seeeduino-XIAO/
+Seeed xiao RP2040：https://wiki.seeedstudio.com/XIAO-RP2040/
+Seeed xiao RP2350：https://wiki.seeedstudio.com/getting-started-xiao-rp2350/
+Seeed xiao BLE及BLE Sense\nrf52840：https://wiki.seeedstudio.com/XIAO_BLE/
+蓝牙例程：https://wiki.seeedstudio.com/XIAO-BLE-Sense-Bluetooth-Usage
+Seeed xiao ESP32C3：https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/
+XIAO_ESP32S3/S3 sense：https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/
+XIAO ESP32 C6：https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/
+Seeed xiao RA4M1 ：https://wiki.seeedstudio.com/getting_started_xiao_ra4m1/
+Seeed xiao MG24 ：https://wiki.seeedstudio.com/xiao_mg24_getting_started/
+Seeed xiao nRF54L15 ：https://wiki.seeedstudio.com/xiao_nrf54l15
+常见问题
+●因网络原因，不能正常下载板库：
+可以参考使用离线版的板库加载进去，链接如下：
+我用夸克网盘分享了「XIAO资料」，点击链接即可保存。打开「夸克APP」，无需下载在线播放视频，畅享原画5倍速，支持电视投屏。
+链接：https://pan.quark.cn/s/a241c9ddb3b3
+提取码：zti2
+
+通过网盘分享的文件：XIAO资料
+链接: https://pan.baidu.com/s/1AE8HpDsCJllFBuQkdiF0Eg?pwd=h9s3 提取码: h9s3 
+-来自百度网盘超级会员v7的分享
+
+可以借鉴这个安装步骤：
+https://www.bilibili.com/video/BV191421D7wt/?spm_id_from=333.337.search-card.all.click
+●板子工作温度多少：
+板子发烫70度都能维持7-8个小时。
+●找不到串口：查看我们的wiki：
+https://wiki.seeedstudio.com/XIAO_FAQ/
+●xiao的串口驱动安装：
+https://wiki.seeedstudio.com/xiao-esp32c3-esphome/#step-5-upload-firmware-to-xiao-esp32c3
+9
+
+46

@@ -1,0 +1,9 @@
+read code at /home/jamesbrown/Desktop/works/esp32cam-xiao-sdk/camera_capture_with_audio_capture/camera_capture_with_audio_capture.ino
+
+read code at /home/jamesbrown/Desktop/works/esp32cam-xiao-sdk/test-ai-code-spi-usb/speedup-sd-usb/speedup-sd-usb.ino
+
+write an ino file here. mount the device as usb storage device, then execute the two freertos tasks to take photos and capture audio files.
+
+make sure they do not conflict with each other. if so list possible reasons and details.
+
+write plan.txt here. do not code now.

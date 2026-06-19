@@ -1,0 +1,13 @@
+read /home/jamesbrown/Desktop/works/esp32cam-xiao-sdk/camera_capture/camera_capture.ino
+
+read /home/jamesbrown/Desktop/works/esp32cam-xiao-sdk/audio_capture/ima_adpcm_audio_record/ima_adpcm_audio_record.ino
+
+combine them into one here. there shall be no deepsleep.
+
+two freertos tasks, one is the photo taking, take a photo then sleep for x seconds then continue. one is recording audio, record audio for y seconds per file.
+
+two must iterate the output filename by index, like audio_y.wav, photo_x.jpg, and store the index to two separate files. when doing the recording first read that file to get current index then proceed. after storing the file iterate and write the index file.
+
+be fault tolerant. retry the task loop after x or y seconds according to photo sleep config and audio chunk config. both values are configurable in define macro or config file on sd card.
+
+now write the plan.txt

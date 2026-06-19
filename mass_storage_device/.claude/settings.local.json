@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /home/jamesbrown/Desktop/works/esp32cam-xiao-sdk -name platformio.ini -o -name *.json)"
+    ]
+  }
+}

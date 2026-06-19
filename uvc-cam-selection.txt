@@ -1,0 +1,11 @@
+most imx series sensor supports uvc protocol.
+
+libuvc supports manual focus
+
+need linux board or try esp32s3 uvc host
+
+take pictures with focal at 30cm, 50cm and 1m
+
+need cam with 4k resolution
+
+need large battery, low fps.

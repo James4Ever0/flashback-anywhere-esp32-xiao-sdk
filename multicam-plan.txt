@@ -1,0 +1,196 @@
+Multi-Camera Plan — Body-Mounted POV with Directional Cameras
+===============================================================
+Date: 2026-06-03
+Goal: Use 2-4 small cameras, each pointing a different direction, to capture
+      everything the user sees without needing wide FOV or high pixel count
+      on any single camera. Each camera handles one viewing zone.
+
+================================================================================
+1. THE CONCEPT
+================================================================================
+
+  Instead of one wide-angle camera, use multiple narrow/normal-FOV cameras
+  mounted on the body, each aimed at a different zone:
+
+    Forward camera  ──>  Computer monitor / laptop screen (dead ahead)
+    Down camera     ──>  Smartphone in lap / desk surface
+    Left camera     ──>  Left peripheral (optional)
+    Right camera    ──>  Right peripheral (optional)
+
+  Benefits:
+    - Each camera uses a normal 60-70° FOV lens — sharp, low distortion.
+    - Each camera only needs 720p-1080p (no ultra-high pixel count needed).
+    - Text on screen is sharp because the camera is pointed directly at it.
+    - No fisheye distortion.
+    - The composite view covers everything.
+
+================================================================================
+2. OPTIMAL BOARD / CHIPSET PAIRINGS
+================================================================================
+
+  The key challenge: one SoC cannot run multiple parallel camera interfaces.
+  Solutions ranked from simplest to most capable.
+
+  -------------------------------------------------------------------------------
+  2A. MULTIPLE ESP32-S3 BOARDS (Best for light weight, DIY)
+  -------------------------------------------------------------------------------
+
+  Topology:
+    [Cam1 + XIAO S3] ─┐
+    [Cam2 + XIAO S3] ─┼──> [Receiver: PC / RPi / ESP32]
+    [Cam3 + XIAO S3] ─┘
+         ↑ each streams wirelessly
+
+  Boards (each is a complete camera node):
+    Board: Seeed XIAO ESP32-S3 Sense  (21 x 17.5 mm, ~10 g)
+    Cam:   OV5640 (5 MP, auto-focus, 66° HFOV)
+    Cost:  ~$18/board + $8/camera = ~$26 per node
+    Power: ~0.6 W per node (USB or 2000 mAh LiPo)
+
+  Communication options:
+    a) ESP-NOW (BEST) — direct peer-to-peer, no WiFi AP needed,
+       low latency (~5-10 ms per frame at 800x600).
+    b) WiFi AP + HTTP MJPEG — each node connects to a pocket router,
+       streams MJPEG to receiver. Higher latency (~100-200 ms).
+    c) USB UART — each node wired to receiver via USB. More cables.
+
+  Recommended node count: 2-3 nodes
+    Node 1: Forward-facing (hat brim)  — captures monitor
+    Node 2: Downward-facing (chest)    — captures phone/desk
+    Node 3: Right/left (shoulder)      — optional peripheral
+
+  Total system weight: ~35-50 g (all nodes combined)
+  Total power: ~1.2-1.8 W
+
+  -------------------------------------------------------------------------------
+  2B. SINGLE ESP32-S3 + CAMERA MUX (Simplest wiring, sequential capture)
+  -------------------------------------------------------------------------------
+
+  Topology:
+    [Cam1] ─┐
+    [Cam2] ─┼──> [MUX chip] ──> [ESP32-S3] ──> WiFi stream
+    [Cam3] ─┘
+
+  Mux chip options:
+    - 74HC4051 (8-to-1 analog mux, $0.50) — switches DVP data lines.
+    - TS5A23159 (2:1 mux, $0.80) — smaller, for 2 cameras.
+    - Custom PCB with FET switches.
+
+  Limitation: Only ONE camera active at a time. The ESP32 switches between
+  them. For body-POV use this is fine — you look at one screen at a time.
+  Switching latency: ~50-100 ms.
+
+  Wiring: All cameras share the same DVP bus (8-bit data + sync).
+  Only the active camera's chip select / reset is driven high.
+
+  Boards:
+    Board: ESP32-S3-DevKitC-1 or XIAO ESP32-S3 Sense
+    Cam:   2-3x OV2640 (2 MP, fixed focus, cheaper) or OV5640 (5 MP, AF)
+    Cost:  ~$10 board + 2x$5 (OV2640) = ~$20
+
+  Total system weight: ~25 g (1 board + 3 tiny camera modules + wires)
+  Total power: ~0.5 W
+
+  -------------------------------------------------------------------------------
+  2C. XIAO ESP32-S3 SENSE + I2C MUX + OV5640 MULTIPLEX
+              (Best intermediate — tested approach)
+  -------------------------------------------------------------------------------
+
+  Use the XIAO's I2C interface to control which OV5640 is active.
+  OV5640 supports software power-down (register 0x3008).
+  Keep only one camera powered at a time via GPIO-controlled FET.
+
+  Board:     XIAO ESP32-S3 Sense (single)
+  Cameras:   2-3x OV5640 modules
+  Mux:       NXP 74LVC1G66 (per-camera power FET)
+  Switching: Camera 1 ON, others OFF in power-down mode.
+             Switch takes ~20 ms (camera wake + initialize + one frame).
+
+  -------------------------------------------------------------------------------
+  2D. ESP32-S3 + USB UVC CAMERAS (Off-the-shelf USB webcams)
+  -------------------------------------------------------------------------------
+
+  Board: ESP32-S3 (with USB OTG)
+  Cam:   2x USB UVC webcams (e.g., cheap 720p UVC modules) via USB hub
+  Software: ESP32-S3 USB Host + UVC driver
+
+  Limitation: ESP32 USB-OTG handles one device well, multiple is tricky.
+  Better suited to RPi 5 or Orange Pi Zero 2W.
+
+================================================================================
+3. RECOMMENDED CONFIGURATIONS
+================================================================================
+
+  --- Option A: Best lightweight DIY (recommended) ---
+    3x XIAO ESP32-S3 Sense + 3x OV5640 (AF)
+    2 cameras: One on hat brim (forward), one on collar (down).
+    3rd optional: On shoulder (right peripheral).
+    ESP-NOW wireless streaming to a PC/RPi receiver.
+    Receiver composites into a single view.
+    Total: ~$80, ~40 g, ~1.5 W
+
+  --- Option B: Cheapest single-board ---
+    1x ESP32-S3 DevKit + 2x OV2640 + 1x 74HC4051 mux
+    Hat brim mount, cameras side-by-side on a small bracket.
+    One forward, one angled down 45°.
+    Switched viewing (one camera at a time).
+    Total: ~$20, ~25 g, ~0.5 W
+
+  --- Option C: Receiver board for compositing ---
+    1x Raspberry Pi Zero 2W ($15) — receives all streams via WiFi,
+    composites into a single 1080p output, sends to HDMI display.
+
+    Software: GStreamer pipeline:
+      gst-launch-1.0 compositor name=comp \
+        sink_0::xpos=0 sink_0::ypos=0 \
+        sink_1::xpos=1280 sink_1::ypos=0 \
+        ! videoconvert ! autovideosink
+
+================================================================================
+4. POWER BUDGET
+================================================================================
+
+  Configuration      | Per-node  | Total     | Battery (2000 mAh @ 3.7V)
+  -------------------|-----------|-----------|----------------------------
+  3x XIAO S3 OV5640  | 0.6 W     | 1.8 W     | ~4 hours
+  1x ESP32 + 2x mux   | 0.5 W     | 0.5 W     | ~14 hours
+  RPi Zero 2W receiver| 0.8 W     | 0.8 W     | ~9 hours
+
+  All nodes can run off a single 5000 mAh USB power bank (~$12).
+  Weight added: ~100 g for the bank, carried in pocket.
+
+================================================================================
+5. MECHANICAL MOUNTING
+================================================================================
+
+  Hat brim mount (3D printable):
+    - Small bracket that clips onto cap brim.
+    - Holds 2-3 camera modules side by side (each ~15 mm wide).
+    - Wires route down the hat band to a battery pack in pocket.
+
+    Bracket design (approximate dimensions):
+      Width: 60 mm (holds 3x OV5640 modules at 20 mm pitch)
+      Depth: 25 mm
+      Height: 15 mm
+      Weight: ~5 g (PLA/ABS)
+
+  Camera angles on bracket:
+    Cam1 (center): 0° tilt  — straight ahead (monitor)
+    Cam2 (left):   0° tilt  — forward but offset left
+    Cam3 (right):  -45° tilt — angled down (phone/desk area)
+
+================================================================================
+6. COMPARISON SUMMARY
+================================================================================
+
+  Approach            | Weight | Power  | Cost | Simultaneous | Text clarity
+  --------------------|--------|--------|------|--------------|---------------
+  3x XIAO S3 + OV5640 | 40 g   | 1.8 W  | $80  | Yes (wireless)| ★★★★
+  1x ESP32 + 2x mux   | 25 g   | 0.5 W  | $20  | No (switched) | ★★★★
+  1x ESP32 + USB UVC  | 50 g   | 2 W    | $40  | Limited       | ★★★
+  Insta360 Go 3S (single) | 27 g | 1.8 W | $300 | N/A (single) | ★★★ (90° FOV)
+
+  Winner for text readability + weight + cost:
+    2x or 3x XIAO ESP32-S3 Sense + OV5640, hat-brim mounted,
+    streaming ESP-NOW to a receiver. Each camera gets a direct,
+    distortion-free view of its target zone.

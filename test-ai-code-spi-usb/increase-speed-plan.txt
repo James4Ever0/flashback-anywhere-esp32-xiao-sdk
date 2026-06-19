@@ -1,0 +1,175 @@
+SPEED OPTIMIZATION PLAN for USB MSC (SD over SPI on ESP32-S3)
+================================================================
+
+Current bottleneck analysis:
+---------------------------
+1. SPI clock: 4 MHz         -> theoretical ~500 KB/s (4MHz / 8 bits-per-byte / 1 byte-per-cycle)
+2. readRAW/writeRAW:        -> single-block CMD17/CMD24 per 512-byte sector
+                              Each sector = full SPI transaction: chip-select + command + response + data + CRC + de-select
+                              Overhead dominates at small transfer sizes.
+
+Three independent optimization levers (apply all):
+
+
+LEVER 1: Increase SPI Clock Speed (easiest, biggest single-line gain)
+----------------------------------------------------------------------
+File: test-ai-code-spi-usb.ino, line 39
+
+  SD.begin(SD_CS_PIN, SPI, 4000000)   ← current: 4 MHz
+
+Safe values to try:
+  8000000   (8 MHz)   — should work on any SD card + short wires
+  12000000  (12 MHz)  — typical max for XIAO expansion board
+  16000000  (16 MHz)  — works with good wiring / PCB layout
+  20000000  (20 MHz)  — aggressive
+  25000000  (25 MHz)  — SD spec absolute max for SPI mode
+
+ESP32-S3 SPI can do up to 80 MHz, but SD cards in SPI mode are limited
+to 25 MHz by spec. The XIAO expansion board's traces and pin header
+quality determine the practical limit — likely 12-16 MHz.
+
+Start at 8 MHz, test stability with large file transfers. If OK, double
+to 16 MHz. If not stable, stick at 8 MHz.
+
+Theoretical throughput at each speed:
+  4  MHz:  ~500 KB/s read, ~250 KB/s write (write needs read-modify-write)
+  8  MHz:  ~1 MB/s read,  ~500 KB/s write
+  16 MHz:  ~2 MB/s read,  ~1 MB/s write
+  25 MHz:  ~3.1 MB/s read, ~1.5 MB/s write
+
+Actual will be lower due to command overhead, CRC, card busy times.
+
+Warning: The init sequence always runs at 400 kHz regardless of this
+setting (see ff_sd_initialize in sd_diskio.cpp line 498-499). Only
+data transfers use the configured speed.
+
+
+LEVER 2: Multi-Block Transfers (BIGGEST gain — bypass readRAW/writeRAW)
+----------------------------------------------------------------------
+The underlying FatFs driver (sd_diskio.cpp) already supports multi-block
+SD commands (CMD18 READ_BLOCK_MULTIPLE, CMD25 WRITE_BLOCK_MULTIPLE).
+But SDFS::readRAW/writeRAW always call sd_read_raw/sd_write_raw with
+count=1, forcing single-block CMD17/CMD24.
+
+Why this matters: A 16 KB transfer currently does 32 separate SPI
+transactions (select + CMD17 + data + CRC + deselect × 32). With
+multi-block: 1 transaction (select + CMD18 + 32× data + STOP).
+
+Required changes:
+
+  a) Expose the internal pdrv and FatFs read/write functions.
+     Add this to the .ino file:
+
+       extern "C" {
+         #include "ff.h"
+         #include "diskio.h"
+       }
+
+     The global SD object stores _pdrv (currently private). We can
+     retrieve it by calling sd_read_raw with a test pattern, or better:
+     access the card structure directly.
+
+  b) Alternative approach — add these helper functions to the .ino:
+
+       static uint8_t get_pdrv() {
+         // The SD object's _pdrv is not accessible, but we can get
+         // the card structure from the FatFs layer.
+         // Simplest: use SDFS internals, or store pdrv during setup.
+
+         // Approach: Access ff_sd_read/ff_sd_write via diskio.h
+         // by calling disk_read/disk_write from FatFs.
+
+         // Actually simplest: just iterate through s_cards array
+         // declared in sd_diskio.cpp (static, so we need a getter).
+       }
+
+  c) Cleanest approach — modify the .ino to call the underlying
+     FatFs disk_read/disk_write directly:
+
+       extern "C" {
+         #include "diskio.h"
+         DRESULT disk_read(uint8_t pdrv, uint8_t* buff, DWORD sector, UINT count);
+         DRESULT disk_write(uint8_t pdrv, const uint8_t* buff, DWORD sector, UINT count);
+       }
+
+     But we still need the pdrv number. We can get it by calling
+     the SD card functions with a known pdrv (0 = first drive).
+
+  d) Simplest working approach — use a known constant:
+
+       #define SD_PDRV 0
+
+     In practice, the first SD card always gets pdrv=0.
+
+  e) Rewrite onRead/onWrite:
+
+       static int32_t onRead(uint32_t lba, uint32_t offset, void* buffer, uint32_t bufsize) {
+         uint32_t sector = lba + offset / 512;
+         uint32_t off = offset % 512;
+         uint8_t* dst = (uint8_t*)buffer;
+
+         // Handle unaligned start with single sector read
+         if (off != 0) {
+           uint32_t chunk = min(512 - off, bufsize);
+           if (!SD.readRAW(sector_buf, sector)) return -1;
+           memcpy(dst, sector_buf + off, chunk);
+           dst += chunk;
+           sector++;
+           bufsize -= chunk;
+         }
+
+         // Bulk: multi-block transfer
+         uint32_t sectors = bufsize / 512;
+         if (sectors > 0) {
+           if (disk_read(SD_PDRV, dst, sector, sectors) != RES_OK) return -1;
+           dst += sectors * 512;
+           sector += sectors;
+           bufsize -= sectors * 512;
+         }
+
+         // Handle trailing partial sector
+         if (bufsize > 0) {
+           if (!SD.readRAW(sector_buf, sector)) return -1;
+           memcpy(dst, sector_buf, bufsize);
+         }
+         return original_bufsize;  // need to track this
+       }
+
+    Estimated throughput gain: 3-5x for large sequential transfers
+    due to eliminating per-sector SPI command overhead.
+
+
+LEVER 3: SPI DMA Transfers
+---------------------------
+Enable SPI DMA in the ESP32 SPI driver for zero-copy data transfers.
+
+In sd_diskio.cpp, the SPI transfers use:
+  spi->transferBytes(NULL, buffer, length)    -- sdReadBytes line 220
+  spi->writeBytes(buffer, 512)                -- sdWriteBytes line 233
+
+These are blocking CPU-bound transfers. With DMA, the CPU can service
+USB while SPI transfers in background.
+
+Enable DMA by configuring SPI host:
+
+In setup(), before SD.begin():
+  SPI.begin();
+  SPI.setDataMode(SPI_MODE0);
+  // No direct DMA enable in Arduino SPI API → requires IDF level config.
+
+Requires modifying platformio.ini or Arduino boards.txt to increase
+DMA-able SPI buffer sizes, or using ESP-IDF spi_device_interface_config_t
+directly with .flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_DMA.
+
+Complexity: Medium-High. May be simpler to just use higher SPI clock.
+
+
+SUMMARY: Recommended approach
+-----------------------------
+Step 1: Bump SPI clock to 16 MHz (1-line change)
+Step 2: Replace readRAW/writeRAW with multi-block disk_read/disk_write
+  This alone will give ~5x improvement for large file transfers.
+Step 3 (optional): Tweak SPI clock up to 20-25 MHz if stable
+
+Expected final throughput: ~5-10 MB/s read, ~2-5 MB/s write
+(Mostly limited by SD card SPI protocol overhead and card busy times.)

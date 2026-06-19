@@ -1,0 +1,4 @@
+
+questions:
+- will the device being detected at replug with battery on
+- can we use sd read write file function in spi mode so we can do image capture and audio recording
